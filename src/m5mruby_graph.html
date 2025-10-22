@@ -43,6 +43,11 @@ Copyright 2024 Hack academia.
         <button id="btnGreen" class="checkbox">Green</button>
         <button id="btnBlue" class="checkbox">Blue</button>
         <button id="btnLevel" class="checkbox">Water Level</button>
+        <button id="btnDist" class="checkbox">Distance</button>
+        <button id="btnAccX" class="checkbox">Accel.X</button>
+        <button id="btnAccY" class="checkbox">Accel.Y</button>
+        <button id="btnAccZ" class="checkbox">Accel.Z</button>
+
     </div>
     <div class="footer margin">
         <!-- For more information, see <a href="https://jellyware.jp/kurage" target="_blank">jellyware.jp</a> and <a href="https://github.com/electricbaka/bluejelly" target="_blank">GitHub</a> ! -->
@@ -62,6 +67,10 @@ const ble_data_red      = new TimeSeries();
 const ble_data_green    = new TimeSeries();
 const ble_data_blue     = new TimeSeries();
 const ble_data_level    = new TimeSeries();
+const ble_data_dist     = new TimeSeries();
+const ble_data_accx     = new TimeSeries();
+const ble_data_accy     = new TimeSeries();
+const ble_data_accz     = new TimeSeries();
 
 //グラフ表示フラグ
 var bDispTemp = true;
@@ -70,6 +79,10 @@ var bDispRed = true;
 var bDispGreen = true;
 var bDispBlue = true;
 var bDispLevel = true;
+var bDispDist = true;
+var bDispAccX = true;
+var bDispAccY = true;
+var bDispAccZ = true;
 
 //-------------------------------------------------
 //smoothie.js
@@ -116,6 +129,26 @@ function createTimeline() {
         fillStyle: 'rgba(64, 192, 192, 0.1)',
         lineWidth: 4
     });
+    chart.addTimeSeries(ble_data_dist, {
+        strokeStyle: 'rgba(128, 0, 128, 1)',
+        fillStyle: 'rgba(128, 0, 128, 0.1)',
+        lineWidth: 4
+    });
+    chart.addTimeSeries(ble_data_accx, {
+        strokeStyle: 'rgba(255, 128, 0, 1)',
+        fillStyle: 'rgba(255, 128, 0, 0.1)',
+        lineWidth: 4
+    });
+    chart.addTimeSeries(ble_data_accy, {
+        strokeStyle: 'rgba(0, 128, 255, 1)',
+        fillStyle: 'rgba(0, 128, 255, 0.1)',
+        lineWidth: 4
+    });
+    chart.addTimeSeries(ble_data_accz, {
+        strokeStyle: 'rgba(128, 128, 128, 1)',
+        fillStyle: 'rgba(128, 128, 128, 0.1)',
+        lineWidth: 4
+    });
     chart.streamTo(document.getElementById("chart"), 500);
 }
 
@@ -140,6 +173,10 @@ window.onload = function () {
   SetBackColor('btnGreen', '#00ff00');
   SetBackColor('btnBlue', '#0000ff');
   SetBackColor('btnLevel', '#64c0c0');
+  SetBackColor('btnDist', '#800080');
+  SetBackColor('btnAccX', '#ff8000');
+  SetBackColor('btnAccY', '#0080ff');
+  SetBackColor('btnAccZ', '#808080');
 }
 
 
@@ -205,6 +242,14 @@ ble.onRead = function (data, uuid){
   }
   else if (values[0] == 'WL') { // Water Level
     if(bDispLevel) ble_data_level.append(now, Number(values[1]));
+  }
+  else if (values[0] == 'DI') { // Distance
+    if(bDispDist) ble_data_dist.append(now, Number(values[1]));
+  }
+  else if (values[0] == 'AC') { // Accelerometer
+    if(bDispAccX) ble_data_accx.append(now, Number(values[1]));
+    if(bDispAccY) ble_data_accy.append(now, Number(values[2]));
+    if(bDispAccZ) ble_data_accz.append(now, Number(values[3]));
   }
   else {
     document.getElementById('message').innerHTML = value;
@@ -272,6 +317,22 @@ document.getElementById('btnBlue').addEventListener('click', function() {
 document.getElementById('btnLevel').addEventListener('click', function() {
   bDispLevel = !bDispLevel;
   SetBackColor('btnLevel', bDispLevel ? '#64c0c0' : '#cccccc')
+});
+document.getElementById('btnDist').addEventListener('click', function() {
+  bDispDist = !bDispDist;
+  SetBackColor('btnDist', bDispDist ? '#800080' : '#cccccc')
+});
+document.getElementById('btnAccX').addEventListener('click', function() {
+  bDispAccX = !bDispAccX;
+  SetBackColor('btnAccX', bDispAccX ? '#ff8000' : '#cccccc')
+});
+document.getElementById('btnAccY').addEventListener('click', function() {
+  bDispAccY = !bDispAccY;
+  SetBackColor('btnAccY', bDispAccY ? '#0080ff' : '#cccccc')
+});
+document.getElementById('btnAccZ').addEventListener('click', function() {
+  bDispAccZ = !bDispAccZ;
+  SetBackColor('btnAccZ', bDispAccZ ? '#808080' : '#cccccc')
 });
 
 </script>
